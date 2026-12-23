@@ -1,6 +1,8 @@
 # Middle C
 
-**A piano teacher that lives in Claude Code.** The upper half is your sheet music and keyboard. The lower half is a real Claude Code session that opens songs, listens to what you play over MIDI, and decides what comes next.
+**Learn the piano by saying what you want.** Sheet music and a keyboard on top, a real Claude Code session below. It hears every key you press, answers in large text, and changes the lesson, the music or the app itself to fit what you asked for.
+
+No course to follow and no menus to learn. Sit down, open it, play, talk.
 
 ![Sheet music and keyboard on top, Claude Code below](docs/demo.png)
 
@@ -8,14 +10,33 @@
 
 Named after the first key every beginner looks for.
 
-## What it does
+## Just say it
 
-- **Follows your playing.** Connect a MIDI piano; right notes turn green, wrong ones red, and it waits for you.
-- **Plays on your own piano.** Hear a phrase, or the whole song while the sheet scrolls along.
-- **Live mode.** Leave the laptop on the piano and talk: "play it again", "slower", "go back", "this is too hard". The answer comes back as large text, never as a voice over your music.
-- **More than one kind of practice.** Follow the notes, play from memory, by ear, with a metronome, or improvise over a backing.
-- **A teacher with free hands.** Ask for something that has no button (a countdown, blue notes, loop it three times) and Claude writes a few lines of JavaScript into the open window. A reload wipes it.
-- **Remembers.** Progress is a plain Markdown file that Claude updates after each exercise.
+| You want to… | Say something like |
+|---|---|
+| **Start from zero** | "I have never touched a piano" · "teach me the next thing" |
+| **Learn a song** | "I want to play this song" · "just the left hand" · "only the bar I keep getting wrong" |
+| **Practise** | "slower" · "again" · "hide the notes" · "give me a metronome at 60" · "make it harder" |
+| **Train your ear** | "play me four notes and let me find them" · "is this one major or minor?" |
+| **Understand** | "why does this part sound so sad?" · "what chord is that?" |
+| **Make it yours** | "give me a backing and let me improvise" · "how can I play this more like film music?" |
+| **Just listen** | "play the whole song" |
+| **Change the app** | "put a five minute timer in the corner" · "make the notes blue" · "loop it three times" |
+| **Have a bad day** | "I'm bored" · "this is too hard" · "I only have five minutes" |
+
+These are examples, not commands. Say it your own way, by voice or by typing. If there is no button for it, Claude writes a few lines of code into the open window; a reload wipes them.
+
+And if you have no idea what to ask, say nothing: it picks up where you left off and hands you the next exercise.
+
+## What is under it
+
+- **Follows your playing** over MIDI. Right notes turn green, wrong ones red, and it waits for you.
+- **Plays on your own piano**, one phrase or the whole song, while the sheet scrolls along.
+- **Live mode.** Leave the laptop on the piano and talk. It answers in text, never with a voice over your music.
+- **Exercises written for you**, on the spot, from what you just stumbled on: by sight, from memory, by ear, in time, or improvising.
+- **Any song you have as MIDI.** Drop the file in and it becomes sheet music you can practise.
+- **Remembers you.** Progress is a plain Markdown file you can read and edit.
+- **Yours to reshape.** How it teaches is in `CLAUDE.md` and `LESSONS.md`, in plain English. Want a jazz teacher, or a strict one? Edit the text.
 
 ## You need
 
