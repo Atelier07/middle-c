@@ -57,7 +57,19 @@ For Bluetooth, pair the piano in *Audio MIDI Setup → Window → Show MIDI Stud
 
 The app takes the first MIDI port it finds. To choose one: `PIANO_MIDI="es110" ./app/start.sh`.
 
-Ode to Joy is included. For your own songs, drop a `.mid` file (two tracks, right hand first) into `songs/`. They are ignored by git; please only share music you have the rights to.
+## Get more music
+
+Ode to Joy is included. To add a song, drop a `.mid` file into `songs/` and pick it from the menu, or just ask for it by name. Two tracks work best: right hand first, left hand second.
+
+| Where | What | Good to know |
+|---|---|---|
+| [**Mutopia Project**](https://www.mutopiaproject.org/) | 2,100+ classical pieces: Bach, Beethoven, Chopin, Satie… | **Start here.** Direct MIDI downloads, no account, no ads. Public domain or Creative Commons. Try [Für Elise](https://www.mutopiaproject.org/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.mid) or [Chopin's Nocturne Op. 9 No. 2](https://www.mutopiaproject.org/ftp/ChopinFF/O9/chopin_nocturne_op9_n2/chopin_nocturne_op9_n2.mid). |
+| [**Open Hymnal**](http://openhymnal.org/) | Hymns such as Amazing Grace | Every MIDI file in one zip, no account, no ads. Written for four voices: the app plays them all but shows only the top two. |
+| [**IMSLP**](https://imslp.org/) | The largest library of public domain scores | Mostly PDF, which the app cannot open. Great for reading along. Without a membership you may wait a little before a download. |
+
+Files you add are ignored by git. Before you share a piece, check its license: public domain in one country may not be in yours.
+
+A piece that starts with a pickup may show its bar lines slightly shifted. The notes are still right.
 
 ## Good to know
 
