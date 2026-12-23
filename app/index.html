@@ -1,0 +1,340 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Hoc Dan</title>
+<meta name="theme-color" content="#1a1a1a"><link rel="stylesheet" href="/lib/xterm.css">
+<style>
+:root{--nen:#1a1a1a;--noi:#262626;--ke:#333;--chu:#ececec;--mo:#a6a6a6;--dung:#7ddc8a;--sai:#ff6b6b;--toi:#ffd35c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--nen);color:var(--chu);overflow:hidden}
+body,button,select,input{font:14px/20px "JetBrainsMono Nerd Font","JetBrains Mono","SF Mono",Menlo,monospace}
+body{display:flex;flex-direction:column}
+header,footer{display:flex;align-items:center;gap:4px;padding:8px 16px;flex:none;white-space:nowrap}
+header{border-bottom:1px solid var(--ke)}
+button,select,input{background:none;border:0;border-radius:6px;color:var(--mo);padding:4px 10px;height:28px}
+button:hover,select:hover,input:hover{background:var(--noi);color:var(--chu)}
+button[aria-pressed=true]{background:var(--noi);color:var(--chu)}
+:focus-visible{outline:1px solid var(--mo);outline-offset:-1px}
+select{color:var(--chu);appearance:none;max-width:280px;text-overflow:ellipsis;margin-left:-10px;font-weight:700}
+option{background:var(--noi)}
+input{width:44px;text-align:center;padding:4px;color:var(--chu);background:var(--noi);appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+.day{flex:1}.vach{width:1px;height:16px;background:var(--ke);margin:0 8px}
+#dan{color:var(--mo)}#dan::before{content:"●";color:var(--sai);margin-right:8px}#dan.co::before{color:var(--dung)}
+#live[aria-pressed=true]{color:#111;background:var(--dung);font-weight:700}
+#sheet{flex:1 1 0;min-height:80px;overflow:auto;padding:8px 16px;scrollbar-width:none}
+#sheet svg{display:block;margin:0 auto;color:#b8b8b8;fill:#b8b8b8;stroke-linejoin:round}
+#sheet .staff>path,#sheet .barLine path{stroke:#5a5a5a}
+#sheet .verse{fill:#8c8c8c;font-family:"JetBrainsMono Nerd Font",monospace}
+#sheet .measure{cursor:pointer}
+#sheet .ngoai{opacity:.28}
+#sheet .toi,#sheet .toi *{fill:var(--toi);stroke:var(--toi)}
+#sheet .dung,#sheet .dung *{fill:var(--dung);stroke:var(--dung)}
+#sheet .sai,#sheet .sai *{fill:var(--sai);stroke:var(--sai)}
+#sheet.che .measure :is(.note,.rest,.beam,.tie,.stem,.dots,.verse,.ledgerLines):not(.lo,.lo *){visibility:hidden}
+#sheet.giau .verse{visibility:hidden}
+#sheet.che .lo,#sheet.che .lo *{visibility:visible!important}
+#loi{font-size:16px;line-height:24px;flex:none;margin:0;padding:12px 16px;border-bottom:1px solid var(--ke);white-space:pre-line;max-height:35%;overflow:auto}#loi:empty{display:none}
+body.live #may{height:26%}
+body.live #loi{min-height:104px;font-size:26px;line-height:36px;font-weight:700;padding:16px}
+#phim{position:relative;height:96px;margin:0 16px;flex:none}
+#phim i{white-space:nowrap;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:4px;font:12px/15px inherit;font-style:normal;font-size:12px;color:#555;position:absolute;top:0;height:100%;background:#cfcfcf;border:1px solid var(--nen);border-radius:0 0 3px 3px}
+#phim i.den{color:transparent;height:62%;background:#1f1f1f;border-color:#4a4a4a;z-index:1}
+#phim i.thang{background:#b9a566}#phim i.den.thang{background:#7a6a36}#phim i.toi{background:var(--toi);color:#000;font-weight:700}#phim i.dung{background:var(--dung)}#phim i.sai{background:var(--sai)}
+footer{color:var(--mo)}#tin{color:var(--chu);font-size:18px;line-height:26px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+#keo{flex:none;height:9px;margin:-4px 0;cursor:row-resize;z-index:5;position:relative}
+#keo::after{content:"";position:absolute;inset:4px 0;background:var(--ke)}#keo:hover::after{background:var(--mo)}
+#may{flex:none;height:38%;padding:10px 6px 6px 16px;min-height:90px}
+#mh{height:100%;overflow:hidden}
+.xterm-viewport{scrollbar-width:none}
+</style>
+<header>
+ <select id="bai" aria-label="Song"></select><span class="vach"></span>
+ <button id="nghe" title="Play the part you are practising">▶ play</button><button id="cabai" title="Listen to the whole song, the sheet follows">♫ whole song</button><button id="lai">↺ again</button><button id="toc" title="Playback speed">70%</button>
+ <span class="vach"></span>
+ <button data-tay="0">right</button><button data-tay="1">left</button><button data-tay="2">both</button>
+ <span class="vach"></span>
+ <label for="tu" style="color:var(--mo)">bars</label>&nbsp;<input id="tu" type="number" min="1"><span style="color:var(--mo)">–</span><input id="den" type="number" min="1" aria-label="To bar">
+ <span class="vach"></span><button id="che" title="Hide the notes and find them by ear; each one appears when you hit it">hide notes</button>
+ <span class="day"></span><button id="live" aria-pressed="false" title="Talk to your teacher, no buttons">live</button><span class="vach"></span><span id="dan">no piano</span>
+</header>
+<p id="loi" role="status"></p><div id="sheet"></div><div id="phim" aria-hidden="true"></div>
+<footer><span id="tin" role="status">opening…</span><span class="day"></span><button id="hoc">teach me next</button><button id="hoi">check my last take</button></footer>
+<div id="keo"></div><div id="may"><div id="mh"></div></div>
+<script src="/lib/xterm.js"></script><script src="/lib/addon-fit.js"></script><script src="/lib/verovio-toolkit-wasm.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)]
+const TEN='C C♯ D E♭ E F F♯ G A♭ A B♭ B'.split(' ')
+const ten=p=>TEN[p%12]+(Math.floor(p/12)-1)
+const doc=p=>TEN[p%12]
+const tin=s=>$('#tin').textContent=s
+
+// ---- keyboard: only the range in use, at least 3 octaves ----
+let phim={}
+function vePhim(ps){let a=Math.min(60,...ps),b=Math.max(71,...ps);a-=a%12;b+=11-b%12
+ while(b-a<35)if(a>36&&ps.length&&Math.max(...ps)<66)a-=12;else b+=12
+ a=Math.max(21,a);b=Math.min(108,b);phim={};$('#phim').replaceChildren()
+ const den=n=>[1,3,6,8,10].includes(n%12);let r=0,x=0;for(let n=a;n<=b;n++)if(!den(n))r++;r=100/r
+ for(let n=a;n<=b;n++){const i=document.createElement('i')
+  i.style.cssText=den(n)?`left:${x-r*.3}%;width:${r*.6}%`:`left:${x}%;width:${r}%`;i.textContent=n==60?'mid C':TEN[n%12];if(den(n))i.className='den';else x+=r
+  phim[n]=i;$('#phim').append(i)}}
+const to=(n,c,b=true)=>phim[n]?.classList.toggle(c,b)
+const xoaPhim=()=>$$('#phim i').forEach(i=>i.classList.remove('toi','dung','sai'))
+
+// ---- piano ----
+let dan;const gui=o=>dan?.readyState==1&&dan.send(JSON.stringify(o))
+function noiDan(){dan=new WebSocket(`ws://${location.host}/ws/dan`)
+ dan.addEventListener('open',()=>van(JSON.parse(localStorage.van||'{}')))
+ dan.onmessage=e=>{const d=JSON.parse(e.data)
+  if('dan'in d){$('#dan').textContent=d.dan?'piano on':'no piano';$('#dan').classList.toggle('co',!!d.dan)}
+  else if(d.lenh)lamTheo(d.lenh)
+  else if('q' in d)phat?.toi?.(d.q)
+  else if(d.het){if(phat?.toi){ngungPhat();lamLai()}}
+  else bam(d.n,d.v)}
+ dan.onclose=()=>{$('#dan').textContent='server gone, reopen the app';$('#dan').classList.remove('co');setTimeout(noiDan,2000)}}
+
+// ---- sheet ----
+let tk,moc=[],oSo=0,buoc=[],i=0,luot=null,phat=null,tay=0,toc=.7,VAN={toc:70,phai:100,trai:100,pedal:1}
+function van(o){Object.assign(VAN,o);toc=VAN.toc/100;$('#toc').textContent=VAN.toc+'%';localStorage.van=JSON.stringify(VAN);gui({van:VAN})}
+// replay right after a speed change; when a file is playing the server changes speed on the fly
+function doiToc(t){van({toc:Math.min(150,Math.max(20,t))});tin(`speed ${VAN.toc}%`);if(!phat?.toi&&!phat?.mo){dung();nghe()}}
+const pitch={},tayCua={},oCua={}
+let ngon=[],noi={},duoi=new Set // ties: head -> tail; the tail is not played again
+const ca=id=>{const r=[];for(;id&&!r.includes(id);id=noi[id])r.push(id);return r.map(x=>document.getElementById(x)).filter(Boolean)}
+let coMid=false
+async function moBai(f){dung();coMid=(await fetch('/songs/'+encodeURIComponent(f.replace(/\.\w+$/,'.mid')))).ok
+ const s=await(await fetch('/songs/'+encodeURIComponent(f),{cache:'no-store'})).text()
+ tk.setOptions({inputFrom:f.endsWith('.abc')?'abc':'musicxml'});tk.loadData(s)
+ const g=JSON.parse(localStorage['bai:'+f]||'null')||{tu:1,den:4,tay:0}
+ $('#tu').value=g.tu;$('#den').value=g.den;tay=g.tay;localStorage.bai=f;if(coMid)localStorage.baiMid=f;boThay();docBai();ve()}
+function bo(sc){const w=$('#sheet').clientWidth-32
+ tk.setOptions({scale:sc,pageWidth:w*100/sc,pageHeight:60000,adjustPageHeight:true,breaks:'auto',header:'none',footer:'none',svgViewBox:false,pageMarginLeft:20,pageMarginRight:20,pageMarginTop:30,pageMarginBottom:20,lyricSize:sc>50?3.6:4,spacingLinear:sc>50?.6:.34,spacingSystem:8})
+ tk.redoLayout();$('#sheet').innerHTML=tk.renderToSVG(1)}
+let oId={},oDau=[] // oDau[k] = start of bar k: {t ms, q beats}; the last entry is the end
+function docBai(){tk.select({});bo(44);oId={}
+ $$('#sheet .measure').forEach((m,k)=>{oId[m.id]=k+1
+  ;[...m.querySelectorAll('.staff')].forEach((s,t)=>s.querySelectorAll('.note').forEach(n=>{tayCua[n.id]=t;oCua[n.id]=k+1}))})
+ noi={};$$('#sheet .tie').forEach(t=>{const a=tk.getElementAttr(t.id);if(a.startid&&a.endid)noi[a.startid.slice(1)]=a.endid.slice(1)});duoi=new Set(Object.values(noi))
+ oSo=$$('#sheet .measure').length;moc=tk.renderToTimemap({includeMeasures:true})
+ oDau=[null];moc.forEach(e=>e.measureOn&&oDau.push({t:e.tstamp,q:e.qstamp}));oDau.push({t:moc.at(-1).tstamp,q:moc.at(-1).qstamp})
+ moc.forEach(e=>e.on?.forEach(id=>pitch[id]??=tk.getMIDIValuesForElement(id).pitch))}
+function ve(){dung();const tu=Math.min(oSo,Math.max(1,+$('#tu').value||1)),den=Math.min(oSo,Math.max(tu,+$('#den').value||1)),gan=den-tu<4
+ tk.select(gan?{measureRange:`${tu}-${den}`}:{});let sc=gan?66:44;bo(sc) // shrink until it fits: a smaller scale may turn two systems into one
+ while(gan&&sc>36&&$('#sheet svg').getBoundingClientRect().height>$('#sheet').clientHeight-16)bo(sc-=6)
+ $$('#sheet .measure').forEach(m=>{const k=oId[m.id];m.dataset.o=k;m.onclick=()=>{const d=$('#den').value-$('#tu').value;$('#tu').value=k;$('#den').value=k+Math.max(0,d);doiDoan()}})
+ chonDoan()}
+const doiDoan=()=>{boThay();ve()}
+function boThay(){dung();ngon=[];cheDo=null;can=da=0;tatCa=[];$('#sheet').classList.remove('giau')}
+function chonDoan(){dung();const kep=(v)=>Math.min(oSo,Math.max(1,+v||1)),tu=kep($('#tu').value),den=Math.max(tu,kep($('#den').value))
+ $('#tu').value=tu;$('#den').value=den;localStorage['bai:'+$('#bai').value]=JSON.stringify({tu,den,tay})
+ $$('[data-tay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tay==tay))
+ $$('#sheet .measure').forEach(m=>m.classList.toggle('ngoai',m.dataset.o<tu||m.dataset.o>den))
+ buoc=moc.map(e=>({q:e.qstamp,ids:(e.on||[]).filter(id=>!duoi.has(id)&&oCua[id]>=tu&&oCua[id]<=den&&(tay==2||tayCua[id]==tay))})).filter(b=>b.ids.length)
+ vePhim(buoc.flatMap(b=>b.ids.map(id=>pitch[id])));lamLai()}
+function lamLai(){hangCu=null;i=0;luot=null;$$('#sheet .note').forEach(n=>n.classList.remove('toi','dung','sai','lo'));xoaPhim();chiDuong()
+ $('#sheet .measure:not(.ngoai)')?.scrollIntoView({block:'nearest'})}
+function chiDuong(){$$('#sheet .toi,#phim .toi').forEach(n=>n.classList.remove('toi'))
+ if(cheDo)return cheDo.nhac()
+ const b=buoc[i];if(!b){tin(buoc.length?'':'no notes for that hand here, play freely');return}
+ b.con=new Set(b.ids.map(id=>pitch[id]))
+ if($('#sheet').classList.contains('che')){tin(`note ${i+1}/${buoc.length} · hear it in your head, then play`);return}
+ const giau=$('#sheet').classList.contains('giau')
+ b.ids.forEach(id=>{ca(id).forEach(e=>e.classList.add('toi'));giau||to(pitch[id],'toi')})
+ if(giau){tin('read the yellow note, then play it');return cuon(b)}
+ tin(`play ${[...b.con].map(doc).join(' + ')}${ngon[i]?` · finger ${ngon[i]}`:''}`)
+ cuon(b)}
+let hangCu
+const cuon=b=>{const h=document.getElementById(b.ids[0])?.closest('.system');if(!h||h==hangCu)return;hangCu=h
+ const k=$('#sheet');k.scrollTo({top:k.scrollTop+h.getBoundingClientRect().top-k.getBoundingClientRect().top-24,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+
+// ---- wait mode: move on only when the right note is played ----
+let henLuu,cheDo=null,can=0,da=0,tatCa=[]
+function bam(n,v){if(phat&&!phat.mo)return
+ if(v)coPhim(n)
+ if(cheDo)return cheDo.bam(n,v)
+ if(!v){to(n,'dung',false);to(n,'sai',false);return}
+ if(buoc.length&&!buoc[i]){if(!buoc[0].ids.some(id=>pitch[id]==n)){to(n,'dung');return} // after the end: the first note starts a new take, anything else is noodling and not logged
+  lamLai()}
+ luot??={k:tatCa.length,dau:performance.now(),ghi:[],vap:new Set};const giay=((performance.now()-luot.dau)/1000).toFixed(2),b=buoc[i]
+ clearTimeout(henLuu);henLuu=setTimeout(()=>luu(false),6000)
+ if(!b){luot.ghi.push(`${giay}s ${ten(n)} velocity ${v}`);to(n,'dung');return}
+ const o=oCua[b.ids[0]],can=[...new Set(b.ids.map(id=>pitch[id]))].map(ten).join('+'),dung=b.con.has(n)
+ luot.ghi.push(`${giay}s bar ${o} note ${i+1}: played ${ten(n)} ${dung?'right':`WRONG, needed ${can} (played ${n>Math.max(...b.con)?'too high':'too low'})`} · velocity ${v}`)
+ to(n,dung?'dung':'sai')
+ if(!dung){luot.vap.add(i);b.ids.forEach(id=>ca(id).forEach(e=>e.classList.add('sai')))
+  tin(`${doc(n)} ${n>Math.max(...b.con)?'is too high, go lower':'is too low, go higher'}`);return}
+ b.con.delete(n)
+ b.ids.filter(id=>pitch[id]==n).forEach(id=>ca(id).forEach(e=>{e.classList.remove('toi');e.classList.add('lo',luot.vap.has(i)?'sai':'dung')}))
+ to(n,'toi',false)
+ if(b.con.size)return
+ if(++i<buoc.length)return chiDuong()
+ clearTimeout(henLuu);luu(true)}
+function luu(xong){if(!luot)return;const v=[...luot.vap],het=buoc.length
+ const kq=!het?'free play':`${xong?'finished':`stopped at note ${i+1}`}, right first time ${Math.max(0,(xong?het:i)-v.filter(k=>k<i).length)}/${xong?het:i}`
+ const s=[`Song: ${$('#bai').value}`,`Bars ${$('#tu').value}–${$('#den').value}, ${['right hand','left hand','both hands'][tay]}${$('#sheet').classList.contains('che')?', notes hidden':''}`,`Result: ${kq}`,'Wait mode: moves on only when the right note is played, timing is not judged.','',...luot.ghi].join('\n')
+ ghiLuot(s,luot.k,xong).then(()=>tin(kq+(v.length?` · stumbled in bar ${[...new Set(v.map(k=>oCua[buoc[k].ids[0]]))].join(', ')}`:'')+(xong?conLai():''))).catch(()=>tin('could not save this take'))
+ if(xong||!het)luot=null}
+
+const conLai=()=>can?` · ${can-da} to go, play the first note again`:' · play the first note to go again'
+async function ghiLuot(s,k,xong){tatCa[k]=s
+ const r=await fetch('/luu',{method:'POST',body:JSON.stringify({luot:xong?s:'',tat:tatCa.join('\n\n')})});if(!r.ok)throw 0
+ if(xong&&can&&++da>=can){can=da=0;nhan('I finished. Read log/latest.txt, then teach me the next thing')}}
+const dauLuot=t=>[`Song: ${$('#bai').value}`,`Bars ${$('#tu').value}–${$('#den').value}, ${['right hand','left hand','both hands'][tay]}${$('#sheet').classList.contains('che')?', notes hidden':''}`,t]
+
+// ---- metronome mode: judge early/late ----
+const ac=new AudioContext();for(const e of['pointerdown','keydown'])addEventListener(e,()=>ac.resume())
+function theoNhip(bpm){const P=60000/bpm;let c=null
+ const tat=()=>{c?.hen.forEach(clearTimeout);c?.tieng.forEach(o=>o.stop());c=null}
+ const nhac=()=>tin(ac.state=='running'?`${bpm} bpm · press any key, wait for the count-in, then play`:'click this window once to turn the metronome on')
+ function vao(){if(ac.state!='running')return nhac()
+  const tu=+$('#tu').value,q0=oDau[tu].q,q1=oDau[+$('#den').value+1].q,o=Math.round(oDau[tu+1].q-q0)||4,t0=performance.now()+300+o*P
+  c={k:tatCa.length,t0,hen:[],tieng:[],ghi:[],lech:[],cho:buoc.flatMap((b,k)=>b.ids.map(id=>({id,k,n:pitch[id],luc:t0+(b.q-q0)*P})))}
+  c.tong=c.cho.length
+  for(let k=-o;k<q1-q0;k++){const x=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(t0+k*P-performance.now())/1000
+   x.frequency.value=(k+o)%o?900:1400;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);x.connect(g).connect(ac.destination);x.start(t);x.stop(t+.06);c.tieng.push(x)
+   c.hen.push(setTimeout(()=>tin(k<0?`${k+o+1}`:`${bpm} bpm`),t0+k*P-performance.now()))}
+  if(!$('#sheet').classList.contains('che'))c.cho.forEach(x=>c.hen.push(setTimeout(()=>ca(x.id).forEach(e=>e.classList.contains('lo')||e.classList.add('toi')),x.luc-performance.now())))
+  c.hen.push(setTimeout(het,t0+(q1-q0)*P+500-performance.now()))}
+ function het(){const L=c.lech.toSorted((a,b)=>a-b),giua=L[L.length>>1]||0,rung=L.length?L.reduce((s,x)=>s+Math.abs(x-giua),0)/L.length:0,k=c.k
+  const kq=`hit ${L.length}/${c.tong} notes, ${L.length?`usually ${Math.abs(giua)<40?'on time':giua>0?'late':'early'} by ${Math.round(Math.abs(giua))} ms, wobble ${Math.round(rung)} ms`:'did not catch the beat'}`
+  c.cho.forEach(x=>c.ghi.push(`missed bar ${oCua[x.id]} note ${x.k+1}: ${ten(x.n)}`))
+  const s=[...dauLuot(`Result: ${kq}`),`Metronome mode, ${bpm} bpm. Bluetooth and speakers add their own delay, so trust the wobble more than a steady offset.`,'',...c.ghi].join('\n');tat()
+  ghiLuot(s,k,true).then(()=>tin(kq+(can?` · ${can-da} to go, press any key`:''))).catch(()=>tin('could not save this take'))}
+ return{nhac,tat,bam(n,v){if(!v){to(n,'dung',false);to(n,'sai',false);return}
+  if(!c){lamLai();return vao()}
+  const t=performance.now();if(t<c.t0-P*.6)return
+  const x=c.cho.filter(x=>x.n==n&&Math.abs(t-x.luc)<P*.6).sort((a,b)=>Math.abs(t-a.luc)-Math.abs(t-b.luc))[0]
+  if(!x){to(n,'sai');c.ghi.push(`extra ${ten(n)} at beat ${((t-c.t0)/P+1).toFixed(1)}`);return}
+  c.cho.splice(c.cho.indexOf(x),1);const d=Math.round(t-x.luc),ok=Math.abs(d)<=130;c.lech.push(d);to(n,ok?'dung':'sai')
+  c.ghi.push(`bar ${oCua[x.id]} note ${x.k+1} ${ten(n)}: ${d>0?'late':'early'} ${Math.abs(d)} ms · velocity ${v}`)
+  ca(x.id).forEach(e=>{e.classList.remove('toi');e.classList.add('lo',ok?'dung':'sai')})}}}
+
+// ---- jam: the piano loops the left hand, you play anything ----
+function trenNen(vong,thang){let c=null
+ const to5=()=>Object.keys(phim).forEach(n=>to(n,'thang',thang.includes(n%12)))
+ return{nhac(){to5();tin(`press any key to start the backing, ${vong} rounds${thang.length?', stay on the pale yellow keys':''}`)},tat(){c=null},
+ bam(n,v){to(n,'dung',!!v);if(!v)return
+  if(!c){phatRa(id=>tayCua[id]==1,{lap:vong,mo:true,xong(){const g=c.ghi,k=tatCa.length,trong=g.filter(x=>thang.includes(x.n%12)).length;c=null
+    const kq=`improvised ${g.length} notes${thang.length?`, ${trong} in the scale`:''}`
+    ghiLuot([...dauLuot(`Result: ${kq}`),`Backing looped ${vong} times. No right or wrong.`,'',...g.map(x=>`${x.t}s ${ten(x.n)} velocity ${x.v}`)].join('\n'),k,true).then(()=>tin(kq)).catch(()=>tin('could not save this take'))}})
+   c={dau:performance.now(),ghi:[]};tin('backing is running, play!')}
+  c.ghi.push({n,v,t:((performance.now()-c.dau)/1000).toFixed(1)})}}}
+
+// ---- the teacher (Claude, below) opens songs, picks bars, writes hints ----
+// lets the teacher do what has no button: lives in this window only, a reload clears it
+async function chayMa(ma){let r
+ try{const kq=await(0,eval)(`(async()=>{${ma}\n})()`);r={kq:(typeof kq=='string'?kq:JSON.stringify(kq)??'nothing returned').slice(0,3000)}}catch(e){r={loi:`${e}`}}
+ gui({js_xong:r})}
+async function lamTheo(l){try{await sanSang;if(l.van&&Object.keys(l.van).length)van(l.van);delete l.van
+ if(l.noi||!l.chi_noi)$('#loi').textContent=l.noi
+ if(l.js)return chayMa(l.js)
+ if(l.chi_noi){if(l.nghe){dung();nghe()}else if(!phat)chiDuong();return}
+ const c=daDay.at(-1);if(c&&c.bai==l.bai&&`${c.o}`==`${l.o}`&&c.tay==l.tay)daDay.pop();daDay.push(l)
+ dung()
+ $('#sheet').classList.toggle('che',l.che);$('#che').setAttribute('aria-pressed',l.che)
+ if(l.bai){await napDs();$('#bai').value=l.bai;await moBai(l.bai)}
+ if(l.o)[$('#tu').value,$('#den').value]=l.o
+ if(l.tay)tay={phai:0,trai:1,hai:2}[l.tay]
+ boThay();$('#sheet').classList.toggle('giau',!!l.giau_ten);ngon=(l.ngon||'').split(/\s+/).filter(Boolean);co();ve()
+ can=l.dem?1:l.luot;cheDo=l.dem?trenNen(l.luot,l.thang):l.nhip?theoNhip(l.nhip):null
+ lamLai();if(l.nghe)henNghe=setTimeout(()=>!luot&&!phat&&nghe(),live&&!l.caBai?2000:0)}catch(e){console.error(e);tin('could not open what the teacher sent')}}
+
+// ---- live: you talk, the teacher answers in big text on top ----
+let live=false,phimCuoi=0,vuaDanh=[],henKet,micLoi=0,daDay=[]
+const Nghe=window.SpeechRecognition||window.webkitSpeechRecognition,mic=Nghe&&new Nghe
+const moMic=()=>{if(live&&document.hasFocus())try{mic.start()}catch{}}
+function thayNghe(cau){const v=vuaDanh.filter(x=>performance.now()-x.t<90000).map(x=>ten(x.n)).slice(-40);vuaDanh=[]
+ nhan(cau+(v.length?` [I played in the last 90 seconds: ${v.join(' ')}]`:''))}
+// the app handles short familiar phrases itself; anything else goes to the teacher
+const caBai=()=>{const f=localStorage.baiMid||$('#bai').value
+ if(!daDay.at(-1)?.caBai)daDay.push({noi:$('#loi').textContent,bai:$('#bai').value,o:[+$('#tu').value,+$('#den').value],tay:['phai','trai','hai'][tay],ngon:ngon.join(' '),che:$('#sheet').classList.contains('che'),luot:3})
+ return lamTheo({caBai:1,noi:'',bai:f,o:[1,999],tay:'hai',nghe:true,che:false,luot:20})}
+const quayLai=()=>{if(daDay.length<2)return tin('nothing to go back to');daDay.pop();return lamTheo({...daDay.pop(),nghe:false})}
+$('#cabai').onclick=()=>phat&&daDay.at(-1)?.caBai?quayLai():caBai()
+const LENH=[[/(whole|entire|full) (song|piece|thing)|start to (finish|end)/,caBai],
+ [/(\d{2,3}) ?(%|percent)/,m=>doiToc(+m[1])],
+ [/^(play |go )?(at |back to )?(normal|original|full)( speed| tempo)?$/,()=>doiToc(100)],
+ [/^(?=(\S+ ?){1,7}$)(?!.*\b(i|i'm|my|why|hand)\b).*(too fast|slow(?!.*too slow))/,(m,g)=>doiToc(VAN.toc+(/too slow/.test(g)?15:-15))],
+ [/^(?=(\S+ ?){1,7}$)(?!.*\b(i|i'm|my|why|hand)\b).*\b(fast|faster|speed up)\b/,()=>doiToc(VAN.toc+15)],
+ [/^(stop|pause|enough|quiet)( it| that| playing)?$/,()=>{dung();lamLai()}],
+ [/^(play|listen|hear)( it| that| this)?( again| once more)?$|^(play|show|let me hear) (me )?(the |an )?(example|demo)( again)?$/,()=>{dung();nghe()}],
+ [/^(try |do it |let me try )?again$|^(start over|restart|from the (top|beginning|start))$/,()=>{dung();lamLai()}],
+ [/^(go )?back$|^(go back to )?(the )?(last|previous) (one|song|exercise)$/,quayLai],
+ [/^(hide|cover)( the| my)?( sheet| notes| music| sheet music)?$/,()=>$('#sheet').classList.contains('che')||$('#che').click()],
+ [/^(show|uncover)( me)?( the| my)?( sheet| notes| music| sheet music)$/,()=>$('#sheet').classList.contains('che')&&$('#che').click()],
+ [/^(next|go on|continue|keep going|next (one|exercise|step)|what's next|teach me( more)?)$/,()=>{nhan('teach me the next thing');tin('your teacher is preparing the next one…')}]]
+function ngheNoi(c){const g=c.toLowerCase().replace(/[.,!?]/g,'').replace(/’/g,"'").replace(/^((hey|teacher|ok|okay|um|so|now|please|can you|could you) )+/,'').replace(/( (please|teacher|now|thanks|for me))+$/,'').trim()
+ for(const[m,f]of LENH){const k=g.match(m);if(k)return f(k,g)}
+ if(phat||performance.now()-phimCuoi<700)return // while the piano sounds, recognised words are noise
+ tin(`heard: “${c}” · teacher is thinking…`);thayNghe(`(voice) ${c}`)}
+if(mic){mic.lang='en-US';mic.continuous=true
+ mic.onresult=e=>{micLoi=0;for(let k=e.resultIndex;k<e.results.length;k++){const c=e.results[k][0].transcript.trim();if(e.results[k].isFinal&&c)ngheNoi(c)}}
+ mic.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){batLive(false);tin('microphone is blocked: allow it from the icon by the window title, then turn live on again')}
+  else if(e.error=='audio-capture')tin('another app is using the microphone (screen recording?)')
+  else if(e.error=='network'&&++micLoi>3){batLive(false);tin('no network, so I cannot hear you; live is off')}}
+ mic.onend=()=>setTimeout(moMic,1000)}
+function batLive(b){live=b;localStorage.live=b?1:'';$('#live').setAttribute('aria-pressed',b);document.body.classList.toggle('live',b);clearTimeout(henKet);b?moMic():mic?.abort()}
+$('#live').onclick=()=>{if(!mic)return tin('this browser has no speech recognition, use Chrome')
+ batLive(!live);if(live){tin('live: just play and talk');nhan('(live) I turned voice mode on')}}
+if(mic&&localStorage.live)batLive(true)
+addEventListener('blur',()=>mic?.abort());addEventListener('focus',moMic) // release the microphone when another app is in front
+function coPhim(n){phimCuoi=performance.now();vuaDanh.push({n,t:phimCuoi})
+ clearTimeout(henKet);if(live)henKet=setTimeout(()=>{if(live&&!phat&&luot?.vap.size&&buoc[i]){luu(false);luot=null;thayNghe('(stuck) I stopped halfway, read log/latest.txt')}},12000)}
+
+// ---- English names for the teacher's --js, documented in TRICKS.md ----
+const knobs=o=>van({toc:o.speed??VAN.toc,phai:o.right??VAN.phai,trai:o.left??VAN.trai,pedal:o.pedal??VAN.pedal})
+Object.assign(window,{play:nghe,stop:dung,restart:lamLai,playAll:caBai,goBack:quayLai,status:tin,send:gui,knobs,noteName:ten,light:to,keys:phim,
+ state:()=>({song:$('#bai').value,from:+$('#tu').value,to:+$('#den').value,step:i,steps:buoc.length,playing:!!phat,speed:VAN.toc,right:VAN.phai,left:VAN.trai,pedal:VAN.pedal,live})})
+
+// ---- playback on the real piano ----
+function nghe(){if(phat)return dung(),lamLai()
+ lamLai();$$('.toi').forEach(n=>n.classList.remove('toi'));coMid?phatFile():phatRa(id=>tay==2||tayCua[id]==tay,{xong:lamLai});tin('playing')}
+// with an original MIDI file the server plays it; here we only light the notes
+function phatFile(){const tu=+$('#tu').value,den=+$('#den').value,a=oDau[tu].q,z=oDau[den+1].q,che=$('#sheet').classList.contains('che')
+ phat={hen:[],toi(q){if(che)return;const e=moc.filter(e=>Math.abs(e.qstamp-q)<.13&&e.on).sort((x,y)=>Math.abs(x.qstamp-q)-Math.abs(y.qstamp-q))[0];if(!e)return
+  $$('#sheet .toi,#phim .toi').forEach(n=>n.classList.remove('toi'))
+  const ids=e.on.filter(id=>!duoi.has(id)&&(tay==2||tayCua[id]==tay));ids.forEach(id=>{ca(id).forEach(x=>x.classList.add('toi'));to(pitch[id],'toi')});if(ids.length)cuon({ids})}}
+ $('#nghe').textContent='■ stop';gui({phat:$('#bai').value.replace(/\.\w+$/,'.mid'),tu:a,den:z,tay,vach:oDau.slice(tu,den+1).map(o=>o.q)})}
+function phatRa(loc,{lap=1,mo=false,xong}){const tu=+$('#tu').value,den=+$('#den').value,a=oDau[tu].t,z=oDau[den+1].t,che=$('#sheet').classList.contains('che')
+ const bd=performance.now()+150,p=phat={hen:[],mo};$('#nghe').textContent='■ stop'
+ const hen=(t,f)=>p.hen.push(setTimeout(f,bd+t/toc-performance.now()))
+ const tatNot=id=>{ca(id).forEach(e=>e.classList.remove('toi'));gui({n:pitch[id],v:0});to(pitch[id],'toi',false)}
+ for(let v=0;v<lap;v++){const g=v*(z-a)-a
+  for(let k=tu;k<=den;k++){hen(oDau[k].t+g,()=>gui({pedal:0}));hen(oDau[k].t+g+40*toc,()=>gui({pedal:1}))}
+  for(const e of moc){if(e.tstamp>=a&&e.tstamp<=z)e.off?.forEach(id=>{if(pitch[id]!=null&&!noi[id]&&(loc(id)||duoi.has(id)))hen(e.tstamp+g-1,()=>tatNot(id))})
+   if(e.tstamp>=a&&e.tstamp<z)e.on?.forEach(id=>{if(duoi.has(id)||!loc(id))return
+    hen(e.tstamp+g,()=>{if(!che){ca(id).forEach(x=>x.classList.add('toi'));if(!tayCua[id])cuon({ids:[id]})}gui({n:pitch[id],v:tayCua[id]?46:72,tay:tayCua[id]});if(!che)to(pitch[id],'toi')})})}}
+ hen(lap*(z-a),()=>gui({pedal:0}));hen(lap*(z-a)+500*toc,()=>{ngungPhat();xong?.()})}
+function ngungPhat(){if(!phat)return;phat.hen.forEach(clearTimeout);phat=null;gui({im:1});$('#nghe').textContent='▶ play';$$('.toi').forEach(n=>n.classList.remove('toi'))}
+let henNghe
+function dung(){clearTimeout(henNghe);ngungPhat();cheDo?.tat()}
+
+$('#nghe').onclick=nghe;$('#lai').onclick=()=>{dung();lamLai()}
+$('#toc').onclick=()=>{const t=VAN.toc>40?VAN.toc-15:100;phat&&!phat.mo?doiToc(t):van({toc:t})}
+$$('[data-tay]').forEach(b=>b.onclick=()=>{tay=+b.dataset.tay;doiDoan()})
+$('#tu').onchange=$('#den').onchange=doiDoan;$('#bai').onchange=e=>moBai(e.target.value).catch(()=>tin('could not open this song'))
+$('#che').onclick=()=>{const c=$('#sheet').classList.toggle('che');$('#che').setAttribute('aria-pressed',c);dung();lamLai()}
+
+// ---- Claude Code ----
+const term=new Terminal({fontFamily:'"JetBrainsMono Nerd Font","JetBrains Mono",Menlo,monospace',fontSize:14,lineHeight:1.1,cursorBlink:true,scrollback:5000,macOptionIsMeta:true,
+ theme:{background:'#1a1a1a',foreground:'#ececec',cursor:'#ececec',selectionBackground:'#444'}}),fit=new FitAddon.FitAddon()
+term.loadAddon(fit);term.open($('#mh'));let may;const ma=new TextEncoder,ghi=s=>may?.readyState==1&&may.send(ma.encode(s))
+const co=()=>{fit.fit();may?.readyState==1&&may.send(JSON.stringify({hang:term.rows,cot:term.cols}))}
+function noiMay(){may=new WebSocket(`ws://${location.host}/ws/may`);may.binaryType='arraybuffer'
+ may.onopen=()=>{term.reset();co()};may.onmessage=e=>term.write(new Uint8Array(e.data));may.onclose=()=>setTimeout(noiMay,2000)}
+term.onData(ghi)
+// never type while the terminal asks for permission: Enter would mean yes
+const dangHoi=()=>{const b=term.buffer.active;for(let y=0;y<term.rows;y++)if(/Do you want|❯ 1\.|[Ee]nter to confirm/.test(b.getLine(b.viewportY+y)?.translateToString()||''))return true}
+const nhan=s=>{if(dangHoi())return tin('the teacher is asking something below, answer that first');ghi(s);setTimeout(()=>ghi('\r'),150);term.focus()}
+$('#hoi').onclick=()=>nhan('I finished. Read log/latest.txt, then teach me the next thing');$('#hoc').onclick=()=>nhan('teach me the next thing')
+
+// ---- drag the divider, resize ----
+if(localStorage.may)$('#may').style.height=localStorage.may
+$('#keo').onpointerdown=e=>{$('#keo').setPointerCapture(e.pointerId)
+ $('#keo').onpointermove=m=>{$('#may').style.height=Math.min(75,Math.max(15,(innerHeight-m.clientY)/innerHeight*100))+'%'}
+ $('#keo').onpointerup=()=>{$('#keo').onpointermove=null;localStorage.may=$('#may').style.height;co()}}
+let hen;addEventListener('resize',()=>{clearTimeout(hen);hen=setTimeout(()=>{co();tk&&oSo&&(docBai(),ve())},200)})
+
+document.fonts.load('14px "JetBrainsMono Nerd Font"').finally(noiMay);noiDan()
+async function napDs(){const ds=await(await fetch('/ds')).json();$('#bai').replaceChildren(...ds.map(f=>new Option(f.replace(/\.\w+$/,'').replaceAll('-',' '),f)));return ds}
+const batDau=async()=>{tk=new verovio.toolkit();const ds=await napDs()
+ const f=ds.includes(localStorage.bai)?localStorage.bai:ds[0];$('#bai').value=f;await moBai(f)}
+const sanSang=new Promise(ok=>{const xem=()=>{try{new verovio.toolkit().destroy?.();ok()}catch{setTimeout(xem,100)}};xem()}).then(batDau).catch(e=>{console.error(e);tin('could not open the sheet')})
+</script></html>

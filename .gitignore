@@ -1,0 +1,7 @@
+log/
+songs/*
+!songs/ode-to-joy.mid
+!songs/ode-to-joy.musicxml
+__pycache__/
+.DS_Store
+.claude/settings.local.json
