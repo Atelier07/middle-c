@@ -1,7 +1,7 @@
 # /// script
 # dependencies = ["aiohttp", "mido", "python-rtmidi"]
 # ///
-"""Hoc Dan server: links the page to the piano (MIDI) and to Claude Code (pty). Listens on this machine only."""
+"""Middle C server: links the page to the piano (MIDI) and to Claude Code (pty). Listens on this machine only."""
 import asyncio, ctypes, datetime, fcntl, json, os, pathlib, pty, signal, struct, sys, termios, time
 import mido
 from aiohttp import web, WSMsgType

@@ -1,4 +1,4 @@
-# Học Đàn
+# Middle C
 
 **A piano teacher that lives in Claude Code.** The upper half is your sheet music and keyboard. The lower half is a real Claude Code session that opens songs, listens to what you play over MIDI, and decides what comes next.
 
@@ -6,7 +6,7 @@
 
 <sub>Two bars of a song I am learning. It is not included in this repository.</sub>
 
-*Học đàn* is Vietnamese for "learning the piano".
+Named after the first key every beginner looks for.
 
 ## What it does
 
@@ -26,8 +26,8 @@
 ## Start
 
 ```sh
-git clone https://github.com/Atelier07/hoc-dan.git
-cd hoc-dan
+git clone https://github.com/Atelier07/middle-c.git
+cd middle-c
 claude        # once, to trust the folder, then /exit
 ./app/start.sh
 ```
